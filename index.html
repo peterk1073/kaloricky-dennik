@@ -1,166 +1,108 @@
 <!doctype html>
 <html lang="sk">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#124d38">
-<title>Môj deň – strava a pohyb</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b26"><title>Forma – strava a pohyb</title>
 <style>
-:root{--bg:#f3f5f2;--card:#fff;--ink:#17231e;--muted:#758179;--line:#e7ece8;--green:#176b4b;--green2:#2b8a62;--mint:#e8f4ed;--orange:#e7a24b;--blue:#6093c5;--red:#c85e55}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:94px}
-header{max-width:780px;margin:auto;padding:27px 19px 20px}
-header .date{text-transform:uppercase;letter-spacing:1.5px;font-weight:750;font-size:10px;color:#91b6a2;margin-bottom:9px}
-header h1{font-size:30px;line-height:1.08;letter-spacing:-1.1px;margin:0;color:#fff}
-header p{font-size:13px;color:#c7ded1;margin:7px 0 0}
-body{background:linear-gradient(180deg,#124d38 0,#176b4b 190px,var(--bg) 190px)}
-main{max-width:780px;margin:auto;padding:0 14px}
-.panel{background:var(--card);border:1px solid rgba(22,57,39,.06);border-radius:22px;padding:18px;margin:0 0 14px;box-shadow:0 8px 26px rgba(20,50,34,.055)}
-main>.panel:first-child{margin-top:0;padding:17px;background:#fff;border-radius:22px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.stat{background:#f5f8f5;border:1px solid #edf1ed;border-radius:16px;padding:13px 10px;min-width:0}
-.stat small{display:block;color:var(--muted);font-size:10px;line-height:1.25;font-weight:650}
-.stat b{display:block;font-size:23px;letter-spacing:-.7px;margin:6px 0 1px;color:#1b3327}
-.stat small:last-child{font-size:10px;font-weight:500}
-.progress{height:9px;background:#eaf0eb;border-radius:20px;overflow:hidden;margin-top:9px}
-.progress span{display:block;height:100%;background:linear-gradient(90deg,#176b4b,#61ad7d);width:0;border-radius:20px;transition:width .25s}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0}
-.tab{border:1px solid #e6ece7;background:#fff;color:#65736a;border-radius:14px;padding:11px 2px;font-weight:700;font-size:11px;box-shadow:0 3px 9px #163a2410;min-width:0}
-.tab.active{background:#176b4b;color:#fff;border-color:#176b4b;box-shadow:0 5px 13px #176b4b30}
-h2{font-size:18px;letter-spacing:-.3px;margin:0 0 14px;color:#20382b}
-label{display:block;font-size:11px;color:#65756b;font-weight:700;letter-spacing:.15px;margin:12px 0 6px}
-input,textarea,select{width:100%;border:1px solid #e1e9e2;background:#f9fbf9;border-radius:12px;padding:12px 13px;font:inherit;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}
-input:focus,textarea:focus,select:focus{border-color:#6da98a;box-shadow:0 0 0 3px #dcefe3}
-textarea{min-height:76px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(135deg,#176b4b,#25845d);color:white;font-weight:750;font:inherit;cursor:pointer;box-shadow:0 4px 10px #176b4b20}
-.btn.secondary{background:#e8f4ed;color:#176b4b;box-shadow:none}
-.btn.ghost{background:#f1f5f1;color:#405148;box-shadow:none}
-.btn.danger{background:#faeeec;color:var(--red);box-shadow:none}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.actions .btn{flex:1}
-.entry{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-top:1px solid #edf1ed;padding:13px 0}
-.entry:first-child{border-top:0}
-.entry strong{display:block;font-size:14px;color:#263b2e}
-.entry small{display:block;color:var(--muted);font-size:11px;margin-top:3px;line-height:1.4}
-.entry .kcal{font-weight:800;white-space:nowrap;color:#176b4b;font-size:13px}
-.delete{border:0;background:#fdf1ef;color:var(--red);font-size:17px;padding:2px 8px;border-radius:9px}
-.hidden{display:none!important}
-.hint{font-size:12px;background:#f0f7f2;border:1px solid #e2eee5;border-radius:14px;padding:13px;color:#4c6857;margin-top:13px;line-height:1.5}
-.water{display:flex;align-items:center;gap:10px;background:#f2f7fb;padding:13px;border-radius:16px}
-.water b{font-size:25px;color:#326f9f;letter-spacing:-.5px}
-.water .btn{padding:9px 12px;font-size:12px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);border-top:1px solid #e7ece8;padding:11px 16px calc(11px + env(safe-area-inset-bottom));text-align:center;color:#718078;font-size:10px;backdrop-filter:blur(16px);z-index:5}
-#preview{max-width:100%;max-height:250px;object-fit:cover;border-radius:15px;margin-top:9px;border:1px solid var(--line)}
-input[type=file]{padding:10px;background:#f8faf8;font-size:12px}
-#weight .stats .stat{background:#f5f8f5}
-a{color:var(--green)}
-@media(min-width:650px){header{padding:34px 24px 24px}main{padding:0 22px}.panel{padding:22px}.tabs{gap:9px}.tab{font-size:12px;padding:13px}.stats{gap:12px}}
-@media(max-width:390px){.tab{font-size:10px;padding:10px 0}.stat{padding:11px 7px}.stat b{font-size:20px}.water{flex-wrap:wrap}.water>div{min-width:100%}}
-</style>
-</head>
-<body>
-<header><div class="date" id="today"></div><h1>Môj deň</h1><p>Tvoj osobný prehľad zdravia a kondície</p></header>
-<main>
-<section class="panel">
+:root{--ink:#172a25;--muted:#75847e;--bg:#f3f6f3;--card:#fff;--green:#167b5b;--green2:#dff3e9;--lime:#d8f36a;--line:#e7ede8;--orange:#f2a65a;--red:#d85d5d;--shadow:0 12px 32px rgba(27,58,45,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}.app{max-width:760px;margin:auto;padding-bottom:94px}.top{background:linear-gradient(135deg,#102b26,#1b5744);color:white;padding:22px 20px 25px;border-radius:0 0 28px 28px}.topline{display:flex;justify-content:space-between;align-items:center}.brand{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#b9d8c9;font-weight:800}.date{font-size:12px;color:#c5ddd2}.hello{font-size:27px;font-weight:800;margin:20px 0 5px;letter-spacing:-.7px}.sub{color:#c1d9cf;font-size:13px}.target{margin-top:22px;background:#ffffff13;border:1px solid #ffffff20;border-radius:20px;padding:17px}.targetrow{display:flex;justify-content:space-between;align-items:center}.big{font-size:34px;font-weight:850;letter-spacing:-1px}.smallmuted{color:#c3d9d0;font-size:12px}.track{height:9px;background:#ffffff25;border-radius:20px;overflow:hidden;margin:13px 0 8px}.fill{height:100%;width:0;background:var(--lime);border-radius:20px;transition:width .3s}.targetfoot{display:flex;justify-content:space-between;color:#c3d9d0;font-size:11px}.content{padding:18px 16px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 12px}.sectionhead h2{font-size:17px;margin:0;letter-spacing:-.3px}.hint{font-size:12px;color:var(--muted)}.card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#fff;border-radius:17px;padding:14px 12px;box-shadow:var(--shadow)}.stat .n{font-size:21px;font-weight:800}.stat .l{font-size:11px;color:var(--muted);margin-top:4px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}.macro{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.macrobox{background:#f7faf7;border-radius:14px;padding:12px}.macrobox strong{font-size:17px}.macrobox small{display:block;color:var(--muted);margin-top:3px}.mini-track{height:5px;background:#e6ede8;border-radius:9px;margin-top:9px;overflow:hidden}.mini-track i{display:block;height:100%;border-radius:9px}.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}.foodrow,.logrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.foodrow:last-child,.logrow:last-child{border-bottom:0}.foodicon{width:42px;height:42px;border-radius:14px;background:#edf6f0;display:grid;place-items:center;font-size:21px}.foodname{font-weight:700;font-size:14px}.foodmeta{font-size:11px;color:var(--muted);margin-top:4px}.kcal{font-weight:800;font-size:14px;white-space:nowrap}.btn{background:var(--green);color:white;border-radius:13px;padding:12px 15px;font-weight:750}.btn.light{background:var(--green2);color:var(--green)}.btn.ghost{background:#f1f5f2;color:#43554c}.btn.small{padding:9px 11px;font-size:12px}.btn.full{width:100%}.tabs{display:none}.page{display:none}.page.active{display:block}.bottom{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px max(12px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center}.nav{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav button{background:transparent;color:#89968f;font-size:10px;font-weight:700;padding:5px 2px;border-radius:12px}.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--green);background:#eaf5ee}.field{margin:12px 0}.field label{display:block;font-size:12px;color:#5f7067;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe8e1;background:#fbfdfb;border-radius:12px;padding:12px;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#69ad8d;box-shadow:0 0 0 3px #dff3e9}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:30px;padding:8px 12px;background:white;color:#617168;font-size:12px}.pill.sel{background:var(--green2);border-color:#b8e2ca;color:var(--green);font-weight:800}.watercups{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.cup{width:37px;height:43px;border:1px solid #cfe5db;border-radius:9px 9px 12px 12px;background:#f4faf6;color:#9bb7a8;font-size:19px}.cup.on{background:#d7f0e2;color:#147752;border-color:#94d0ae}.progressline{height:8px;background:#edf2ee;border-radius:9px;overflow:hidden}.progressline i{display:block;height:100%;background:#48a77a;border-radius:9px}.weightchart{height:160px;width:100%;display:block}.empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:13px}.notice{font-size:12px;line-height:1.5;color:#6b786f;background:#f4f8f4;border-radius:13px;padding:12px}.danger{color:var(--red)}.modalback{display:none;position:fixed;inset:0;background:#0b211bb8;z-index:10;align-items:flex-end;justify-content:center}.modalback.show{display:flex}.modal{background:#f8faf8;width:min(760px,100%);max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0}.x{background:#e9efea;border-radius:50%;width:34px;height:34px;font-size:18px}.tag{font-size:10px;background:#eef6ef;color:#39765a;padding:5px 8px;border-radius:20px;font-weight:800}.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#173c30;color:white;padding:11px 16px;border-radius:12px;font-size:13px;display:none;z-index:20;box-shadow:var(--shadow)}
+@media(min-width:650px){.top{border-radius:0 0 30px 30px;padding:26px 28px}.content{padding:22px 26px}.bottom{bottom:18px;border:1px solid var(--line);border-radius:20px;left:50%;right:auto;transform:translateX(-50%);width:min(700px,calc(100% - 32px));box-shadow:var(--shadow);padding:8px}.app{padding-bottom:115px}}
+</style></head>
+<body><div class="app">
+<header class="top">
+ <div class="topline"><div class="brand">◈ FORMA <span style="font-weight:400;letter-spacing:1px"> / osobný plán</span></div><div class="date" id="today"></div></div>
+ <div class="hello">Dobrý deň 👋</div><div class="sub">Malé každodenné kroky. Veľká zmena.</div>
+ <div class="target"><div class="targetrow"><div><div class="smallmuted">ZOSTÁVAJÚCE KALÓRIE</div><div class="big"><span id="remaining">2 200</span><span style="font-size:15px;font-weight:600;color:#c3d9d0"> kcal</span></div></div><div style="text-align:right"><div class="smallmuted">DENNÝ CIEĽ</div><strong id="goalhead">2 200 kcal</strong></div></div><div class="track"><div class="fill" id="calfill"></div></div><div class="targetfoot"><span id="eaten">0 kcal zjedené</span><span id="percent">0 % cieľa</span></div></div>
+</header>
+<main class="content">
+<section class="page active" id="home">
+ <div class="sectionhead"><h2>Dnešný prehľad</h2><span class="tag">TVOJ PLÁN</span></div>
  <div class="stats">
-  <div class="stat"><small>Prijatá energia</small><b id="sumKcal">0</b><small>kcal</small></div>
-  <div class="stat"><small>Tekutiny</small><b id="sumWater">0</b><small>ml</small></div>
-  <div class="stat"><small>Pohyb</small><b id="sumSport">0</b><small>minút</small></div>
+  <div class="stat"><div class="n" id="homeProtein">0 g</div><div class="l"><span class="dot" style="background:#3d9a70"></span>Bielkoviny</div></div>
+  <div class="stat"><div class="n" id="homeCarbs">0 g</div><div class="l"><span class="dot" style="background:#e9ae55"></span>Sacharidy</div></div>
+  <div class="stat"><div class="n" id="homeFat">0 g</div><div class="l"><span class="dot" style="background:#8c82cb"></span>Tuky</div></div>
  </div>
- <div style="margin-top:14px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>Energetický cieľ</span><strong id="goalText">2 000 kcal</strong></div><div class="progress"><span id="goalBar"></span></div></div>
+ <div class="sectionhead"><h2>Makroživiny</h2><span class="hint">denný cieľ</span></div>
+ <div class="card"><div class="macro" id="macroCards"></div></div>
+ <div class="sectionhead"><h2>Jedálniček</h2><button class="btn small" onclick="openFood()">＋ Pridať jedlo</button></div>
+ <div class="card" id="todayMeals"></div>
+ <div class="sectionhead"><h2>Hydratácia</h2><span class="hint" id="waterLabel">0 / 2 500 ml</span></div>
+ <div class="card"><div class="row"><div class="foodicon">💧</div><div class="grow"><strong id="waterText">0 ml vypitých</strong><div class="hint">Odporúčaný cieľ 2 500 ml</div></div><button class="btn light small" onclick="addWater(250)">＋ 250 ml</button></div><div class="watercups" id="waterCups"></div></div>
+ <div class="sectionhead"><h2>Rýchly prehľad progresu</h2><span class="hint">cieľ 85 kg</span></div>
+ <div class="card"><div class="row"><div class="grow"><div class="hint">Aktuálna hmotnosť</div><div style="font-size:27px;font-weight:850" id="homeWeight">109.0 kg</div></div><div style="text-align:right"><div class="hint">Do cieľa zostáva</div><strong id="toGoal">24.0 kg</strong></div></div><div class="progressline" style="margin-top:14px"><i id="weightProgress" style="width:0%"></i></div></div>
 </section>
-<nav class="tabs">
- <button class="tab active" data-tab="food">🍽️ Strava</button><button class="tab" data-tab="water">💧 Tekutiny</button><button class="tab" data-tab="sport">🏃 Pohyb</button><button class="tab" data-tab="weight">⚖️ Váha</button><button class="tab" data-tab="data">⚙️ Údaje</button>
-</nav>
-<section id="food" class="panel">
- <h2>Pridať jedlo</h2>
- <label>Názov jedla alebo potraviny</label><input id="foodName" placeholder="Napr. ovsená kaša s banánom">
- <div class="row"><div><label>Množstvo (g / ml / porcia)</label><input id="foodQty" type="number" min="0" placeholder="250"></div><div><label>Kalórie (kcal)</label><input id="foodKcal" type="number" min="0" placeholder="Odhad"></div></div>
- <div class="row"><div><label>Bielkoviny (g)</label><input id="foodProtein" type="number" min="0" placeholder="—"></div><div><label>Sacharidy (g)</label><input id="foodCarbs" type="number" min="0" placeholder="—"></div></div>
- <div class="row"><div><label>Tuky (g)</label><input id="foodFat" type="number" min="0" placeholder="—"></div><div><label>Čas</label><input id="foodTime" type="time"></div></div>
- <label>Poznámka (voliteľné)</label><textarea id="foodNote" placeholder="Značka, ingrediencie, spôsob prípravy..."></textarea>
- <div class="actions"><button class="btn" onclick="addFood()">Pridať jedlo</button><button class="btn secondary" onclick="clearFood()">Vyčistiť</button></div>
- <div class="hint"><b>📷 Fotka jedla:</b> odfoť alebo vyber fotku nižšie. Fotku môžeš poslať do ChatGPT a ja odhadnem suroviny, množstvo, kalórie a makrá. Výsledok potom vložíš do záznamu.</div>
- <label>Odfoť alebo vyber jedlo</label><input id="mealPhoto" type="file" accept="image/*" capture="environment">
- <img id="preview" class="hidden" alt="Náhľad jedla">
- <div class="actions"><button class="btn secondary" onclick="photoTip()">Ako získať odhad z fotky</button></div>
- <h2 style="margin-top:22px">Dnešné jedlá</h2><div id="foodList"><p>Zatiaľ tu nemáš žiadne jedlá.</p></div>
+<section class="page" id="food">
+ <div class="sectionhead"><h2>Stravovací denník</h2><button class="btn small" onclick="openFood()">＋ Pridať</button></div>
+ <div class="card"><div class="notice">Zapisuj jedlo priebežne. Hodnoty z etikiet a databázy si môžeš upraviť podľa skutočnej porcie.</div><div id="foodList"></div></div>
+ <div class="sectionhead"><h2>Vyhľadať balenú potravinu</h2><span class="tag">EAN / databáza</span></div>
+ <div class="card"><div class="field"><label>Čiarový kód EAN-13</label><input id="barcode" inputmode="numeric" placeholder="Napr. 8588001234567"></div><button class="btn full" onclick="lookupBarcode()">Vyhľadať v databáze potravín</button><div id="barcodeResult"></div><div class="notice" style="margin-top:12px">Vyhľadávanie používa databázu Open Food Facts a vyžaduje internet. Ak produkt nenájde, môžeš údaje z obalu zadať ručne. Automatické snímanie fotoaparátom zatiaľ nie je v tejto verzii dostupné.</div></div>
+ <div class="sectionhead"><h2>Odhad jedla z fotografie</h2></div>
+ <div class="card"><div class="field"><label>Fotografia jedla</label><input type="file" id="mealPhoto" accept="image/*" capture="environment"></div><img id="photoPreview" style="display:none;width:100%;border-radius:14px;margin-bottom:12px"><div class="notice">Fotografia sa zobrazí na náhľad. Skutočný AI výpočet gramáže a živín potrebuje zabezpečené AI pripojenie/server; nechcem ti zobrazovať vymyslený odhad ako presný výsledok. Jedlo môžeš zatiaľ zadať ručne.</div></div>
 </section>
-<section id="water" class="panel hidden">
- <h2>Zaznamenať tekutiny</h2><div class="water"><div style="flex:1"><b id="waterBig">0 ml</b><p>Dnešný príjem tekutín</p></div><button class="btn secondary" onclick="addWater(250)">+250 ml</button><button class="btn secondary" onclick="addWater(500)">+500 ml</button></div>
- <label>Vlastné množstvo (ml)</label><div class="row"><input id="waterQty" type="number" placeholder="Napr. 330"><button class="btn" onclick="addCustomWater()">Pridať tekutinu</button></div>
- <label>Typ nápoja</label><select id="waterType"><option>Voda</option><option>Minerálka</option><option>Čaj</option><option>Káva</option><option>Iný nápoj</option></select>
- <h2 style="margin-top:22px">Dnešné tekutiny</h2><div id="waterList"><p>Zatiaľ bez záznamov.</p></div>
+<section class="page" id="activity">
+ <div class="sectionhead"><h2>Pohyb a tréning</h2><button class="btn small" onclick="openActivity()">＋ Aktivita</button></div>
+ <div class="card"><div class="row"><div class="foodicon">🏃</div><div class="grow"><strong id="activityTotal">0 minút</strong><div class="hint">Zaznamenaný pohyb dnes</div></div><strong id="burned">0 kcal</strong></div><div id="activityList" style="margin-top:8px"></div></div>
+ <div class="sectionhead"><h2>Pridať aktivitu</h2></div><div class="card"><div class="field"><label>Typ aktivity</label><select id="actType"><option>Chôdza</option><option>Rýchla chôdza</option><option>Beh</option><option>Silový tréning</option><option>Bicykel</option><option>Plávanie</option><option>Turistika</option><option>Iné</option></select></div><div class="formgrid"><div class="field"><label>Trvanie (min)</label><input id="actMinutes" type="number" min="1" placeholder="30"></div><div class="field"><label>Spálené kcal (odhad)</label><input id="actKcal" type="number" min="0" placeholder="150"></div></div><div class="field"><label>Popis / poznámka</label><textarea id="actNote" rows="2" placeholder="Napr. prechádzka po práci…"></textarea></div><button class="btn full" onclick="saveActivity()">Uložiť aktivitu</button></div>
 </section>
-<section id="sport" class="panel hidden">
- <h2>Pridať aktivitu</h2>
- <label>Šport / aktivita</label><input id="sportName" placeholder="Napr. rýchla chôdza, bicykel, posilňovanie">
- <div class="row"><div><label>Trvanie (min)</label><input id="sportDuration" type="number" min="1" placeholder="45"></div><div><label>Intenzita</label><select id="sportIntensity"><option>Ľahká</option><option selected>Stredná</option><option>Vysoká</option></select></div></div>
- <label>Popis / poznámka</label><textarea id="sportNote" placeholder="Trasa, vzdialenosť, ako si sa cítil..."></textarea>
- <div class="actions"><button class="btn" onclick="addSport()">Pridať aktivitu</button></div>
- <h2 style="margin-top:22px">Dnešný pohyb</h2><div id="sportList"><p>Zatiaľ bez aktivít.</p></div>
+<section class="page" id="weight">
+ <div class="sectionhead"><h2>Moja hmotnosť</h2><span class="tag">CIEĽ 85 KG</span></div>
+ <div class="card"><div class="row"><div class="grow"><div class="hint">Posledná zaznamenaná váha</div><div style="font-size:32px;font-weight:850" id="weightNow">109.0 kg</div></div><div style="text-align:right"><div class="hint">Zmena od začiatku</div><strong id="weightChange">0.0 kg</strong></div></div><svg id="chart" class="weightchart" viewBox="0 0 320 150" preserveAspectRatio="none"></svg><div class="hint">Trend je dôležitejší než jednotlivé denné výkyvy.</div></div>
+ <div class="card"><h3 style="margin:0 0 10px">Pridať váženie</h3><div class="formgrid"><div class="field"><label>Hmotnosť (kg)</label><input id="newWeight" type="number" step=".1" placeholder="napr. 108.5"></div><div class="field"><label>Dátum</label><input id="weightDate" type="date"></div></div><button class="btn full" onclick="saveWeight()">Uložiť hmotnosť</button></div>
+ <div class="sectionhead"><h2>História meraní</h2></div><div class="card" id="weightHistory"></div>
 </section>
-<section id="weight" class="panel hidden">
- <h2>Sledovanie hmotnosti</h2>
- <div class="stats">
-  <div class="stat"><small>Aktuálna</small><b id="currentWeight">109</b><small>kg</small></div>
-  <div class="stat"><small>Cieľová</small><b>85</b><small>kg</small></div>
-  <div class="stat"><small>Zostáva</small><b id="remainingWeight">24</b><small>kg</small></div>
- </div>
- <label>Nové váženie (kg)</label>
- <div class="row"><input id="weightInput" type="number" min="30" max="300" step="0.1" placeholder="Napr. 108.5"><button class="btn" onclick="addWeight()">Uložiť váženie</button></div>
- <p class="hint">Váž sa za podobných podmienok, napríklad ráno po toalete. Sleduj týždenný trend, nie jednotlivé výkyvy.</p>
- <h2 style="margin-top:22px">História váženia</h2><div id="weightList"><p>Zatiaľ bez záznamov.</p></div>
+<section class="page" id="profile">
+ <div class="sectionhead"><h2>Môj profil a ciele</h2><span class="tag">OSOBNÉ NASTAVENIA</span></div>
+ <div class="card"><div class="formgrid"><div class="field"><label>Vek</label><input id="age" type="number" value="45"></div><div class="field"><label>Výška (cm)</label><input id="height" type="number" value="179"></div><div class="field"><label>Aktuálna váha (kg)</label><input id="profileWeight" type="number" step=".1" value="109"></div><div class="field"><label>Cieľová váha (kg)</label><input id="targetWeight" type="number" step=".1" value="85"></div></div><div class="field"><label>Denný kalorický cieľ</label><input id="calGoal" type="number" value="2200"></div><div class="formgrid"><div class="field"><label>Bielkoviny (g)</label><input id="pGoal" type="number" value="150"></div><div class="field"><label>Sacharidy (g)</label><input id="cGoal" type="number" value="220"></div><div class="field"><label>Tuky (g)</label><input id="fGoal" type="number" value="70"></div><div class="field"><label>Voda (ml)</label><input id="wGoal" type="number" value="2500"></div></div><button class="btn full" onclick="saveProfile()">Uložiť nastavenia</button><p class="hint">Východiskové nastavenie: muž, 45 rokov, 179 cm, ľahká aktivita. Kalorický cieľ 2 200 kcal je počiatočný odhad, nie lekársky predpis.</p></div>
+ <div class="sectionhead"><h2>Moje údaje</h2></div><div class="card"><p class="hint">Záznamy sa ukladajú iba v tomto prehliadači na zariadení. Pri vymazaní dát Safari alebo zmene zariadenia môžeš o ne prísť.</p><div class="row"><button class="btn light grow" onclick="exportData()">Exportovať zálohu</button><label class="btn ghost grow" style="text-align:center">Importovať zálohu<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label></div><button class="btn ghost full" style="margin-top:10px" onclick="resetData()">Vymazať všetky údaje</button></div>
 </section>
-<section id="data" class="panel hidden">
- <h2>Nastavenia a záloha</h2>
- <label>Denný kalorický cieľ (kcal)</label><input id="goalInput" type="number" value="2200" min="500" max="10000">
- <div class="actions"><button class="btn" onclick="saveGoal()">Uložiť cieľ</button></div>
- <div class="hint">Záznamy sa ukladajú v úložisku prehliadača v tomto zariadení. Pravidelne si vytvor zálohu – pri vymazaní dát Safari alebo zmene zariadenia sa lokálne záznamy nemusia preniesť.</div>
- <h2 style="margin-top:20px">Záloha údajov</h2><p>Exportuj si všetky záznamy do JSON súboru alebo ich obnov zo zálohy.</p>
- <div class="actions"><button class="btn secondary" onclick="exportData()">Exportovať zálohu</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importovať zálohu</button></div><input id="importFile" class="hidden" type="file" accept="application/json">
- <div class="actions"><button class="btn danger" onclick="clearAll()">Vymazať všetky údaje</button></div>
- <p style="margin-top:18px;font-size:12px">Verzia 1.0 · Osobný denník stravy a pohybu</p>
-</section>
-</main>
-<div class="bottom">Tvoje záznamy zostávajú v tomto prehliadači. Vytváraj si pravidelné zálohy.</div>
+</main></div>
+<nav class="bottom"><div class="nav">
+<button class="active" data-page="home"><span>⌂</span>Prehľad</button><button data-page="food"><span>◉</span>Strava</button><button data-page="activity"><span>♧</span>Pohyb</button><button data-page="weight"><span>↗</span>Váha</button><button data-page="profile"><span>☷</span>Profil</button>
+</div></nav>
+<div class="modalback" id="foodModal"><div class="modal"><div class="modalhead"><h3>Pridať jedlo</h3><button class="x" onclick="closeModal('foodModal')">×</button></div><div class="field"><label>Názov jedla / potraviny</label><input id="fName" placeholder="Napr. kuracie prsia s ryžou"></div><div class="formgrid"><div class="field"><label>Jedlo</label><select id="fMeal"><option>Raňajky</option><option>Desiata</option><option>Obed</option><option>Olovrant</option><option>Večera</option><option>Iné</option></select></div><div class="field"><label>Porcia (g)</label><input id="fGrams" type="number" value="100"></div><div class="field"><label>Kalórie (kcal)</label><input id="fKcal" type="number" placeholder="0"></div><div class="field"><label>Bielkoviny (g)</label><input id="fP" type="number" step=".1" placeholder="0"></div><div class="field"><label>Sacharidy (g)</label><input id="fC" type="number" step=".1" placeholder="0"></div><div class="field"><label>Tuky (g)</label><input id="fF" type="number" step=".1" placeholder="0"></div></div><div class="field"><label>Poznámka (nepovinné)</label><input id="fNote" placeholder="Značka, spôsob prípravy…"></div><button class="btn full" onclick="saveFood()">Uložiť do denníka</button></div></div>
+<div class="modalback" id="activityModal"><div class="modal"><div class="modalhead"><h3>Pridať aktivitu</h3><button class="x" onclick="closeModal('activityModal')">×</button></div><p class="hint">Použi formulár v časti Pohyb nižšie.</p><button class="btn full" onclick="closeModal('activityModal')">Rozumiem</button></div></div>
+<div class="toast" id="toast"></div>
 <script>
-const KEY='mojDenAppV1';
-let db=JSON.parse(localStorage.getItem(KEY)||'{"days":{},"goal":2200,"weights":[]}');
-const day=()=>new Date().toLocaleDateString('sv-SE');
-const today=day();
-if(!db.days[today])db.days[today]={food:[],water:[],sport:[]};\nif(!db.weights)db.weights=[];\nif(!db.weights.length)db.weights.push({id:Date.now(),date:today,kg:109});\ndb.goal=2200;
-const d=()=>db.days[today];
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()};
-const num=id=>Number(document.getElementById(id).value)||0;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('today').textContent=new Date().toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['food','water','sport','weight','data'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));});
-function addFood(){let name=document.getElementById('foodName').value.trim();if(!name)return alert('Zadaj názov jedla.');d().food.push({id:Date.now(),name,qty:num('foodQty'),kcal:num('foodKcal'),protein:num('foodProtein'),carbs:num('foodCarbs'),fat:num('foodFat'),time:document.getElementById('foodTime').value,note:document.getElementById('foodNote').value});['foodName','foodQty','foodKcal','foodProtein','foodCarbs','foodFat','foodNote'].forEach(id=>document.getElementById(id).value='');save()}
-function clearFood(){['foodName','foodQty','foodKcal','foodProtein','foodCarbs','foodFat','foodNote'].forEach(id=>document.getElementById(id).value='')}
-function addWater(ml){d().water.push({id:Date.now(),ml,type:document.getElementById('waterType').value,time:new Date().toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'})});save()}
-function addCustomWater(){let ml=num('waterQty');if(ml<=0)return alert('Zadaj množstvo v ml.');addWater(ml);document.getElementById('waterQty').value=''}
-function addSport(){let name=document.getElementById('sportName').value.trim(),duration=num('sportDuration');if(!name||duration<=0)return alert('Vyplň aktivitu a trvanie.');d().sport.push({id:Date.now(),name,duration,intensity:document.getElementById('sportIntensity').value,note:document.getElementById('sportNote').value});['sportName','sportDuration','sportNote'].forEach(id=>document.getElementById(id).value='');save()}
-function del(type,id){d()[type]=d()[type].filter(x=>x.id!==id);save()}
-function list(items,type,fn){if(!items.length)return '<p>Zatiaľ bez záznamov.</p>';return items.slice().reverse().map(x=>`<div class="entry"><div><strong>${esc(fn(x).title)}</strong><small>${esc(fn(x).sub)}</small></div><div style="display:flex;gap:8px;align-items:center"><span class="kcal">${esc(fn(x).value)}</span><button class="delete" aria-label="Odstrániť" onclick="del('${type}',${x.id})">×</button></div></div>`).join('')}
-function render(){let kcal=d().food.reduce((s,x)=>s+x.kcal,0),water=d().water.reduce((s,x)=>s+x.ml,0),sport=d().sport.reduce((s,x)=>s+x.duration,0);document.getElementById('sumKcal').textContent=Math.round(kcal);document.getElementById('sumWater').textContent=water;document.getElementById('sumSport').textContent=sport;document.getElementById('waterBig').textContent=water+' ml';document.getElementById('goalText').textContent=db.goal.toLocaleString('sk-SK')+' kcal';document.getElementById('goalBar').style.width=Math.min(100,kcal/(db.goal||2000)*100)+'%';
-document.getElementById('foodList').innerHTML=list(d().food,'food',x=>({title:x.name,sub:[x.qty?x.qty+' g/ml':'',x.time||'',x.note||''].filter(Boolean).join(' · '),value:x.kcal+' kcal'}));
-document.getElementById('waterList').innerHTML=list(d().water,'water',x=>({title:x.type,sub:x.time||'',value:x.ml+' ml'}));
-document.getElementById('sportList').innerHTML=list(d().sport,'sport',x=>({title:x.name,sub:x.intensity+' intenzita'+(x.note?' · '+x.note:''),value:x.duration+' min'}));
-document.getElementById('goalInput').value=db.goal||2200;
-let last=db.weights.length?db.weights[db.weights.length-1].kg:109;
-document.getElementById('currentWeight').textContent=Number(last).toFixed(1).replace('.',',');
-document.getElementById('remainingWeight').textContent=Math.max(0,last-85).toFixed(1).replace('.',',');
-document.getElementById('weightList').innerHTML=db.weights.slice().reverse().map(x=>`<div class="entry"><div><strong>${esc(x.date)}</strong><small>Zaznamenaná hmotnosť</small></div><div style="display:flex;gap:8px;align-items:center"><span class="kcal">${Number(x.kg).toFixed(1)} kg</span><button class="delete" onclick="delWeight(${x.id})">×</button></div></div>`).join('')||'<p>Zatiaľ bez záznamov.</p>'}
-function addWeight(){let kg=num('weightInput');if(kg<30||kg>300)return alert('Zadaj platnú hmotnosť v kg.');db.weights.push({id:Date.now(),date:today,kg});document.getElementById('weightInput').value='';save()}
-function delWeight(id){db.weights=db.weights.filter(x=>x.id!==id);save()}
-function saveGoal(){let g=num('goalInput');if(g<500||g>10000)return alert('Zadaj cieľ od 500 do 10 000 kcal.');db.goal=g;save()}
-function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moj-den-zaloha-'+today+'.json';a.click();URL.revokeObjectURL(a.href)}
-document.getElementById('importFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.days)throw 0;db=x;save();alert('Záloha bola importovaná.')}catch(_){alert('Súbor zálohy nie je platný.')}};r.readAsText(f)};
-function clearAll(){if(confirm('Naozaj chceš vymazať všetky uložené záznamy?')){db={days:{[today]:{food:[],water:[],sport:[]}},goal:2200,weights:[{id:Date.now(),date:today,kg:109}]};save()}}
-function photoTip(){alert('Fotku jedla môžeš otvoriť alebo zdieľať do ChatGPT. Napíš: „Odhadni z tejto fotky suroviny, množstvo, kcal, bielkoviny, sacharidy a tuky.“ Odhad potom prepíš do polí vyššie. Samotná aplikácia zatiaľ neposiela fotku na AI automaticky.')}
-document.getElementById('mealPhoto').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=document.getElementById('preview');im.src=URL.createObjectURL(f);im.classList.remove('hidden')};
-render();
-</script>
-</body></html>
+const KEY='forma_personal_v1';
+const defaults={profile:{age:45,height:179,weight:109,target:85,goal:2200,p:150,c:220,f:70,w:2500},foods:[],activities:[],weights:[{date:new Date().toISOString().slice(0,10),value:109}],water:{date:new Date().toISOString().slice(0,10),ml:0}};
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){return JSON.parse(JSON.stringify(defaults))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmt(n){return Math.round(n||0).toLocaleString('sk-SK')}
+function num(id){return Number(document.getElementById(id).value)||0}
+function toast(t){let x=document.getElementById('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2300)}
+function openFood(){document.getElementById('foodModal').classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function addWater(ml){if(db.water.date!==today())db.water={date:today(),ml:0};db.water.ml+=ml;save();toast('Pridaných '+ml+' ml vody')}
+function saveFood(){let name=document.getElementById('fName').value.trim();if(!name){toast('Zadaj názov jedla');return}db.foods.push({id:Date.now(),date:today(),name,meal:document.getElementById('fMeal').value,grams:num('fGrams'),kcal:num('fKcal'),p:num('fP'),c:num('fC'),f:num('fF'),note:document.getElementById('fNote').value});['fName','fKcal','fP','fC','fF','fNote'].forEach(x=>document.getElementById(x).value='');closeModal('foodModal');save();toast('Jedlo bolo uložené')}
+function delFood(id){db.foods=db.foods.filter(x=>x.id!==id);save()}
+function saveActivity(){let type=document.getElementById('actType').value,m=num('actMinutes'),k=num('actKcal');if(!m){toast('Zadaj trvanie aktivity');return}db.activities.push({id:Date.now(),date:today(),type,minutes:m,kcal:k,note:document.getElementById('actNote').value});document.getElementById('actMinutes').value='';document.getElementById('actKcal').value='';document.getElementById('actNote').value='';save();toast('Aktivita uložená')}
+function delActivity(id){db.activities=db.activities.filter(x=>x.id!==id);save()}
+function saveWeight(){let v=num('newWeight'),d=document.getElementById('weightDate').value||today();if(v<=0){toast('Zadaj platnú hmotnosť');return}db.weights.push({date:d,value:v});db.weights.sort((a,b)=>a.date.localeCompare(b.date));db.profile.weight=v;document.getElementById('newWeight').value='';save();toast('Hmotnosť zaznamenaná')}
+function saveProfile(){db.profile={age:num('age'),height:num('height'),weight:num('profileWeight'),target:num('targetWeight'),goal:num('calGoal'),p:num('pGoal'),c:num('cGoal'),f:num('fGoal'),w:num('wGoal')};save();toast('Ciele boli uložené')}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function render(){let prof=db.profile,foods=db.foods.filter(x=>x.date===today()),acts=db.activities.filter(x=>x.date===today()),sum=k=>foods.reduce((a,x)=>a+(x[k]||0),0),kcal=sum('kcal'),p=sum('p'),c=sum('c'),f=sum('f'),goal=prof.goal||2200;
+document.getElementById('today').textContent=new Date().toLocaleDateString('sk-SK',{weekday:'long',day:'numeric',month:'long'});
+document.getElementById('remaining').textContent=fmt(Math.max(0,goal-kcal));document.getElementById('goalhead').textContent=fmt(goal)+' kcal';document.getElementById('calfill').style.width=Math.min(100,kcal/goal*100)+'%';document.getElementById('eaten').textContent=fmt(kcal)+' kcal zjedené';document.getElementById('percent').textContent=Math.round(kcal/goal*100)+' % cieľa';
+document.getElementById('homeProtein').textContent=fmt(p)+' g';document.getElementById('homeCarbs').textContent=fmt(c)+' g';document.getElementById('homeFat').textContent=fmt(f)+' g';
+document.getElementById('macroCards').innerHTML=[['Bielkoviny',p,prof.p,'#3d9a70'],['Sacharidy',c,prof.c,'#e9ae55'],['Tuky',f,prof.f,'#8c82cb']].map(x=>`<div class="macrobox"><strong>${fmt(x[1])} <small>/ ${x[2]} g</small></strong><small>${x[0]}</small><div class="mini-track"><i style="width:${Math.min(100,x[1]/(x[2]||1)*100)}%;background:${x[3]}"></i></div></div>`).join('');
+let groups=['Raňajky','Desiata','Obed','Olovrant','Večera','Iné'];document.getElementById('todayMeals').innerHTML=groups.map(g=>{let a=foods.filter(x=>x.meal===g);return `<div class="foodrow"><div class="foodicon">${({'Raňajky':'☀️','Desiata':'🍎','Obed':'🥗','Olovrant':'🥛','Večera':'🍽️','Iné':'🥣'})[g]}</div><div class="grow"><div class="foodname">${g}</div><div class="foodmeta">${a.length?a.map(x=>x.name).join(', '):'Zatiaľ bez záznamu'}</div></div><strong class="kcal">${fmt(a.reduce((s,x)=>s+x.kcal,0))} kcal</strong></div>`}).join('');
+document.getElementById('foodList').innerHTML=foods.length?foods.slice().reverse().map(x=>`<div class="foodrow"><div class="foodicon">🥑</div><div class="grow"><div class="foodname">${esc(x.name)}</div><div class="foodmeta">${x.meal} · ${fmt(x.grams)} g · B ${fmt(x.p)} / S ${fmt(x.c)} / T ${fmt(x.f)} g</div></div><strong class="kcal">${fmt(x.kcal)} kcal</strong><button class="x" onclick="delFood(${x.id})">×</button></div>`).join(''):'<div class="empty">Zatiaľ nemáš zapísané žiadne jedlo.</div>';
+if(db.water.date!==today())db.water={date:today(),ml:0};let wm=db.water.ml;document.getElementById('waterLabel').textContent=fmt(wm)+' / '+fmt(prof.w)+' ml';document.getElementById('waterText').textContent=fmt(wm)+' ml vypitých';document.getElementById('waterCups').innerHTML=Array.from({length:10},(_,i)=>`<button class="cup ${wm>i*250?'on':''}" onclick="addWater(250)">♧</button>`).join('');
+let current=db.weights.length?db.weights[db.weights.length-1].value:prof.weight;document.getElementById('homeWeight').textContent=current.toFixed(1)+' kg';document.getElementById('toGoal').textContent=Math.max(0,current-prof.target).toFixed(1)+' kg';document.getElementById('weightProgress').style.width=Math.min(100,Math.max(0,(prof.weight-current)/(prof.weight-prof.target||1)*100))+'%';
+document.getElementById('activityTotal').textContent=fmt(acts.reduce((s,x)=>s+x.minutes,0))+' minút';document.getElementById('burned').textContent=fmt(acts.reduce((s,x)=>s+x.kcal,0))+' kcal';document.getElementById('activityList').innerHTML=acts.length?acts.slice().reverse().map(x=>`<div class="foodrow"><div class="foodicon">🏃</div><div class="grow"><div class="foodname">${esc(x.type)}</div><div class="foodmeta">${x.minutes} min · ${esc(x.note||'Bez poznámky')}</div></div><strong class="kcal">${fmt(x.kcal)} kcal</strong><button class="x" onclick="delActivity(${x.id})">×</button></div>`).join(''):'<div class="empty">Dnešný pohyb ešte nie je zaznamenaný.</div>';
+document.getElementById('weightNow').textContent=current.toFixed(1)+' kg';document.getElementById('weightChange').textContent=(current-prof.weight>0?'+':'')+(current-prof.weight).toFixed(1)+' kg';document.getElementById('weightHistory').innerHTML=db.weights.slice().reverse().map(x=>`<div class="logrow"><div class="grow">${new Date(x.date+'T12:00:00').toLocaleDateString('sk-SK')}</div><strong>${x.value.toFixed(1)} kg</strong></div>`).join('')||'<div class="empty">Zatiaľ bez meraní.</div>';drawChart();
+}
+function drawChart(){let a=db.weights,svg=document.getElementById('chart');if(!a.length){svg.innerHTML='';return}let vals=a.map(x=>x.value),min=Math.min(...vals)-1,max=Math.max(...vals)+1,pts=vals.map((v,i)=>`${a.length===1?160:10+i*300/(a.length-1)},${130-(v-min)/(max-min||1)*110}`).join(' ');svg.innerHTML=`<line x1="10" y1="130" x2="310" y2="130" stroke="#e5ece6"/><polyline points="${pts}" fill="none" stroke="#21845d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.split(' ').map(pt=>{let [x,y]=pt.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#21845d"/>`}).join('')}`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function lookupBarcode(){let code=document.getElementById('barcode').value.trim(),out=document.getElementById('barcodeResult');if(!/^\d{8,14}$/.test(code)){toast('Zadaj platný EAN kód');return}out.innerHTML='<p class="hint">Vyhľadávam…</p>';try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('Produkt sa nenašiel');let p=j.product,n=p.product_name||'Neznámy produkt',nut=p.nutriments||{};let kcal=nut['energy-kcal_100g']??(nut['energy-kj_100g']?nut['energy-kj_100g']/4.184:0);out.innerHTML=`<div class="card" style="margin-top:12px"><strong>${esc(n)}</strong><div class="hint">Hodnoty na 100 g · ${esc(p.brands||'')}</div><div class="macro" style="margin-top:10px"><div>${fmt(kcal)}<small class="hint"> kcal</small></div><div>${fmt(nut.proteins_100g)}<small class="hint"> g bielkovín</small></div><div>${fmt(nut.carbohydrates_100g)}<small class="hint"> g sacharidov</small></div></div><button class="btn full" style="margin-top:12px" onclick="useBarcode('${esc(n)}',${Number(kcal)||0},${Number(nut.proteins_100g)||0},${Number(nut.carbohydrates_100g)||0},${Number(nut.fat_100g)||0})">Pridať do denníka</button></div>`}catch(e){out.innerHTML='<p class="hint danger">Produkt sa nepodarilo nájsť. Skontroluj kód alebo zadaj potravinu ručne.</p>'}}
+function useBarcode(n,k,p,c,f){document.getElementById('fName').value=n;document.getElementById('fKcal').value=Math.round(k);document.getElementById('fP').value=p.toFixed(1);document.getElementById('fC').value=c.toFixed(1);document.getElementById('fF').value=f.toFixed(1);document.getElementById('fGrams').value=100;document.getElementById('foodModal').classList.add('show');showPage('food')}
+document.getElementById('mealPhoto').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;let img=document.getElementById('photoPreview');img.src=URL.createObjectURL(file);img.style.display='block'});
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='forma-zaloha-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.profile||!Array.isArray(x.foods)||!Array.isArray(x.weights))throw Error();db=x;save();toast('Záloha importovaná')}catch(err){toast('Súbor zálohy nie je platný')}};r.readAsText(f)}
+function resetData(){if(confirm('Naozaj chceš vymazať všetky uložené údaje?')){db=JSON.parse(JSON.stringify(defaults));save();toast('Údaje vymazané')}}
+function fillProfile(){let p=db.profile;[['age','age'],['height','height'],['profileWeight','weight'],['targetWeight','target'],['calGoal','goal'],['pGoal','p'],['cGoal','c'],['fGoal','f'],['wGoal','w']].forEach(([id,k])=>document.getElementById(id).value=p[k])}
+document.getElementById('weightDate').value=today();fillProfile();render();
+</script></body></html>
