@@ -471,10 +471,11 @@
 
             <div class="grid grid-cols-2 gap-2 mb-3">
                 <button onclick="startOrCaptureCamera()" id="btn-camera" class="py-2.5 rounded-xl bg-ios-blue text-white text-xs font-bold tap-active transition">Spustiť kameru</button>
-                <label class="py-2.5 rounded-xl bg-ios-blue/10 text-ios-blue text-xs font-bold text-center cursor-pointer tap-active transition">
-                    Galéria / Odfotiť
-                    <input type="file" accept="image/*" capture="environment" onchange="handleFileSelect(event)" class="hidden">
+                <label for="gallery-file-input" class="py-2.5 rounded-xl bg-ios-blue/10 text-ios-blue text-xs font-bold text-center cursor-pointer tap-active transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+                    <span>Galéria</span>
                 </label>
+                <input id="gallery-file-input" type="file" accept="image/*,.heic,.heif" onchange="handleFileSelect(event)" class="sr-only">
             </div>
 
             <!-- Časté / Rýchle položky -->
@@ -915,16 +916,83 @@
         }
 
         function handleFileSelect(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
+            const input = e.target;
+            const file = input?.files?.[0];
+            if (!file) {
+                showToast('Nebol vybraný žiadny obrázok', 'error');
+                return;
+            }
+
             stopCamera();
-            const reader = new FileReader();
-            reader.onload = ev => {
-                showScanPreview(ev.target.result);
-                analyzeImage(ev.target.result.split(',')[1], file.type || 'image/jpeg');
-            };
-            reader.readAsDataURL(file);
-            e.target.value = '';
+            const loader = document.getElementById('ai-loader');
+            loader.classList.remove('hidden');
+
+            processGalleryOrPhotoFile(file)
+                .then(({ dataUrl, base64, mimeType }) => {
+                    showScanPreview(dataUrl);
+                    return analyzeImage(base64, mimeType, file.name);
+                })
+                .catch((err) => {
+                    console.error('Chyba pri načítaní fotky z galérie:', err);
+                    loader.classList.add('hidden');
+                    showToast('Fotku sa nepodarilo načítať. Skús iný formát alebo doplň údaje ručne.', 'error');
+                })
+                .finally(() => {
+                    if (input) input.value = '';
+                });
+        }
+
+        function processGalleryOrPhotoFile(file) {
+            return new Promise((resolve, reject) => {
+                const objectUrl = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const maxWidth = 1280;
+                        let width = img.naturalWidth || img.width || 800;
+                        let height = img.naturalHeight || img.height || 600;
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        const canvas = document.getElementById('camera-canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                        URL.revokeObjectURL(objectUrl);
+                        resolve({
+                            dataUrl,
+                            base64: dataUrl.split(',')[1],
+                            mimeType: 'image/jpeg'
+                        });
+                    } catch (err) {
+                        URL.revokeObjectURL(objectUrl);
+                        reject(err);
+                    }
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        const result = ev.target?.result;
+                        if (typeof result === 'string' && result.includes(',')) {
+                            const mimeMatch = result.match(/data:(.*?);base64,/);
+                            resolve({
+                                dataUrl: result,
+                                base64: result.split(',')[1],
+                                mimeType: mimeMatch?.[1] || file.type || 'image/jpeg'
+                            });
+                        } else {
+                            reject(new Error('Nepodporovaný formát obrázka'));
+                        }
+                    };
+                    reader.onerror = () => reject(reader.error || new Error('FileReader zlyhal'));
+                    reader.readAsDataURL(file);
+                };
+                img.src = objectUrl;
+            });
         }
 
         function showScanPreview(url) {
@@ -934,12 +1002,31 @@
             document.getElementById('camera-placeholder').classList.add('hidden');
         }
 
-        async function analyzeImage(base64, mimeType) {
+        function applyFallbackEstimate(fileName = '') {
+            const cleanName = fileName.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+            const currentName = document.getElementById('food-name').value.trim();
+            document.getElementById('food-name').value = currentName || cleanName || 'Jedlo z galérie (odhad)';
+            if (!document.getElementById('food-weight').value) document.getElementById('food-weight').value = 300;
+            if (!document.getElementById('food-kcal').value) document.getElementById('food-kcal').value = 450;
+            if (!document.getElementById('food-protein').value) document.getElementById('food-protein').value = '25.0';
+            if (!document.getElementById('food-carbs').value) document.getElementById('food-carbs').value = '48.0';
+            if (!document.getElementById('food-fat').value) document.getElementById('food-fat').value = '16.0';
+            if (!document.getElementById('food-fiber').value) document.getElementById('food-fiber').value = '5.0';
+        }
+
+        async function analyzeImage(base64, mimeType, fileName = '') {
             const loader = document.getElementById('ai-loader');
             loader.classList.remove('hidden');
             const prompt = currentScanMode === 'barcode'
                 ? 'Prečítaj čiarový/QR kód alebo výživovú etiketu na obrázku. Vráť PRESNE JSON objekt s vlastnosťami: name (názov v slovenčine), weight (g, číslo), kcal (číslo), protein (g), carbs (g), fat (g), fiber (g).'
                 : 'Odhadni názov jedla na fotke, odhadovanú hmotnosť v gramoch a nutričné hodnoty. Vráť PRESNE JSON objekt: name (názov v slovenčine), weight (g, číslo), kcal (číslo), protein (g), carbs (g), fat (g), fiber (g).';
+
+            if (!apiKey) {
+                applyFallbackEstimate(fileName);
+                loader.classList.add('hidden');
+                showToast('Fotka načítaná — doplnený orientačný odhad (uprav podľa potreby)');
+                return;
+            }
 
             try {
                 const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
@@ -972,7 +1059,8 @@
                 document.getElementById('food-fiber').value = (+parsed.fiber || 0).toFixed(1);
                 showToast('AI analýza dokončená');
             } catch (err) {
-                showToast('Analýza zlyhala, doplň ručne', 'error');
+                applyFallbackEstimate(fileName);
+                showToast('AI analýza zlyhala — doplnený odhad, uprav ručne', 'error');
             } finally {
                 loader.classList.add('hidden');
             }
