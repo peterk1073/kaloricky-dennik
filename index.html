@@ -34,10 +34,29 @@
 <section class="page" id="food">
  <div class="sectionhead"><h2>Stravovací denník</h2><button class="btn small" onclick="openFood()">＋ Pridať</button></div>
  <div class="card"><div class="notice">Zapisuj jedlo priebežne. Hodnoty z etikiet a databázy si môžeš upraviť podľa skutočnej porcie.</div><div id="foodList"></div></div>
- <div class="sectionhead"><h2>Vyhľadať balenú potravinu</h2><span class="tag">EAN / databáza</span></div>
- <div class="card"><div class="field"><label>Čiarový kód EAN-13</label><input id="barcode" inputmode="numeric" placeholder="Napr. 8588001234567"></div><button class="btn full" onclick="lookupBarcode()">Vyhľadať v databáze potravín</button><div id="barcodeResult"></div><div class="notice" style="margin-top:12px">Vyhľadávanie používa databázu Open Food Facts a vyžaduje internet. Ak produkt nenájde, môžeš údaje z obalu zadať ručne. Automatické snímanie fotoaparátom zatiaľ nie je v tejto verzii dostupné.</div></div>
- <div class="sectionhead"><h2>Odhad jedla z fotografie</h2></div>
- <div class="card"><div class="field"><label>Fotografia jedla</label><input type="file" id="mealPhoto" accept="image/*" capture="environment"></div><img id="photoPreview" style="display:none;width:100%;border-radius:14px;margin-bottom:12px"><div class="notice">Fotografia sa zobrazí na náhľad. Skutočný AI výpočet gramáže a živín potrebuje zabezpečené AI pripojenie/server; nechcem ti zobrazovať vymyslený odhad ako presný výsledok. Jedlo môžeš zatiaľ zadať ručne.</div></div>
+ <div class="sectionhead"><h2>Pridať potravinu</h2><span class="tag">3 SPÔSOBY</span></div>
+ <div class="card">
+  <div class="pills"><button class="pill sel" onclick="foodMode('scan',this)">▦ Skenovať kód</button><button class="pill" onclick="foodMode('search',this)">⌕ Vyhľadať</button><button class="pill" onclick="foodMode('photo',this)">◎ Odfotiť jedlo</button></div>
+  <div id="scanMode" style="margin-top:14px">
+   <div class="notice">Namier fotoaparát na EAN/UPC čiarový kód alebo QR kód produktu. Funguje cez HTTPS a po povolení fotoaparátu.</div>
+   <video id="scannerVideo" playsinline muted style="display:none;width:100%;border-radius:14px;margin:12px 0;background:#142b22;max-height:260px;object-fit:cover"></video>
+   <div class="row" style="margin-top:12px"><button class="btn grow" onclick="startScanner()">Spustiť skener</button><button class="btn ghost" onclick="stopScanner()">Zastaviť</button></div>
+   <div class="field"><label>Kód môžeš zadať aj ručne</label><input id="barcode" inputmode="numeric" placeholder="EAN / UPC / QR obsah"></div><button class="btn full" onclick="lookupBarcode()">Dohľadať produkt</button><div id="barcodeResult"></div>
+  </div>
+  <div id="searchMode" style="display:none;margin-top:14px">
+   <div class="field"><label>Názov potraviny alebo výrobku</label><input id="productQuery" placeholder="Napr. grécky jogurt, ovsené vločky…"></div><button class="btn full" onclick="searchFoods()">Vyhľadať v databáze</button><div id="searchResults"></div>
+   <div class="notice" style="margin-top:12px">Môžeš vyhľadať konkrétnu značku alebo všeobecnú potravinu. Dostupnosť a úplnosť údajov závisí od databázy.</div>
+  </div>
+  <div id="photoMode" style="display:none;margin-top:14px">
+   <div class="field"><label>Odfotiť alebo vybrať fotografiu taniera</label><input type="file" id="mealPhoto" accept="image/*" capture="environment"></div>
+   <img id="photoPreview" style="display:none;width:100%;border-radius:14px;margin-bottom:12px">
+   <div class="field"><label>Popíš jedlo – čo obsahuje, ako bolo pripravené?</label><textarea id="photoDescription" rows="3" placeholder="Napr. kuracie mäso, ryža, zelenina, trochu olivového oleja. Porcia bola približne ako moja dlaň…"></textarea></div>
+   <div class="notice">Fotografia spolu s opisom výrazne pomôže odhadu. V tejto samostatnej webovej aplikácii však zatiaľ nie je pripojený AI server, takže automatickú analýzu fotografie nemôžem predstierať. Fotku môžeš poslať priamo v tomto chate a ja odhadnem zloženie, gramáž, kalórie a makrá.</div>
+   <button class="btn full" style="margin-top:12px" onclick="preparePhotoEntry()">Pokračovať so zadaním odhadu</button>
+  </div>
+ </div>
+ <div class="sectionhead"><h2>Vybraná potravina / porcia</h2></div>
+ <div class="card" id="selectedProduct"><div class="empty">Oskenuj kód alebo vyhľadaj potravinu.</div></div>
 </section>
 <section class="page" id="activity">
  <div class="sectionhead"><h2>Pohyb a tréning</h2><button class="btn small" onclick="openActivity()">＋ Aktivita</button></div>
@@ -66,7 +85,7 @@
 const KEY='forma_personal_v1';
 const defaults={profile:{age:45,height:179,weight:109,target:85,goal:2200,p:150,c:220,f:70,w:2500},foods:[],activities:[],weights:[{date:new Date().toISOString().slice(0,10),value:109}],water:{date:new Date().toISOString().slice(0,10),ml:0}};
 let db=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){return JSON.parse(JSON.stringify(defaults))}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||JSON.parse(JSON.stringify(defaults))}catch(e){return JSON.parse(JSON.stringify(defaults))}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
 function today(){return new Date().toISOString().slice(0,10)}
 function fmt(n){return Math.round(n||0).toLocaleString('sk-SK')}
@@ -97,9 +116,38 @@ document.getElementById('weightNow').textContent=current.toFixed(1)+' kg';docume
 }
 function drawChart(){let a=db.weights,svg=document.getElementById('chart');if(!a.length){svg.innerHTML='';return}let vals=a.map(x=>x.value),min=Math.min(...vals)-1,max=Math.max(...vals)+1,pts=vals.map((v,i)=>`${a.length===1?160:10+i*300/(a.length-1)},${130-(v-min)/(max-min||1)*110}`).join(' ');svg.innerHTML=`<line x1="10" y1="130" x2="310" y2="130" stroke="#e5ece6"/><polyline points="${pts}" fill="none" stroke="#21845d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${pts.split(' ').map(pt=>{let [x,y]=pt.split(',');return `<circle cx="${x}" cy="${y}" r="4" fill="#21845d"/>`}).join('')}`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function lookupBarcode(){let code=document.getElementById('barcode').value.trim(),out=document.getElementById('barcodeResult');if(!/^\d{8,14}$/.test(code)){toast('Zadaj platný EAN kód');return}out.innerHTML='<p class="hint">Vyhľadávam…</p>';try{let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('Produkt sa nenašiel');let p=j.product,n=p.product_name||'Neznámy produkt',nut=p.nutriments||{};let kcal=nut['energy-kcal_100g']??(nut['energy-kj_100g']?nut['energy-kj_100g']/4.184:0);out.innerHTML=`<div class="card" style="margin-top:12px"><strong>${esc(n)}</strong><div class="hint">Hodnoty na 100 g · ${esc(p.brands||'')}</div><div class="macro" style="margin-top:10px"><div>${fmt(kcal)}<small class="hint"> kcal</small></div><div>${fmt(nut.proteins_100g)}<small class="hint"> g bielkovín</small></div><div>${fmt(nut.carbohydrates_100g)}<small class="hint"> g sacharidov</small></div></div><button class="btn full" style="margin-top:12px" onclick="useBarcode('${esc(n)}',${Number(kcal)||0},${Number(nut.proteins_100g)||0},${Number(nut.carbohydrates_100g)||0},${Number(nut.fat_100g)||0})">Pridať do denníka</button></div>`}catch(e){out.innerHTML='<p class="hint danger">Produkt sa nepodarilo nájsť. Skontroluj kód alebo zadaj potravinu ručne.</p>'}}
-function useBarcode(n,k,p,c,f){document.getElementById('fName').value=n;document.getElementById('fKcal').value=Math.round(k);document.getElementById('fP').value=p.toFixed(1);document.getElementById('fC').value=c.toFixed(1);document.getElementById('fF').value=f.toFixed(1);document.getElementById('fGrams').value=100;document.getElementById('foodModal').classList.add('show');showPage('food')}
+let selectedFood=null, scannerStream=null, scannerTimer=null, scanReader=null;
+function foodMode(mode,btn){['scan','search','photo'].forEach(x=>document.getElementById(x+'Mode').style.display=x===mode?'block':'none');document.querySelectorAll('#food .pills .pill').forEach(x=>x.classList.remove('sel'));btn.classList.add('sel')}
+async function startScanner(){
+ const video=document.getElementById('scannerVideo');
+ if(!navigator.mediaDevices?.getUserMedia){toast('Fotoaparát nie je dostupný. Použi ručné zadanie kódu.');return}
+ try{
+  scannerStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  video.srcObject=scannerStream;video.style.display='block';await video.play();
+  if('BarcodeDetector' in window){
+   let formats;try{formats=await BarcodeDetector.getSupportedFormats()}catch(e){formats=[]}
+   let wanted=['ean_13','ean_8','upc_a','upc_e','qr_code','code_128'].filter(x=>formats.includes(x));
+   let detector=new BarcodeDetector({formats:wanted.length?wanted:formats});
+   scannerTimer=setInterval(async()=>{if(video.readyState<2)return;try{let codes=await detector.detect(video);if(codes.length){let raw=codes[0].rawValue;document.getElementById('barcode').value=raw;stopScanner();lookupBarcode()}}catch(e){}},450);
+   toast('Skener je aktívny – namier na kód');
+  }else{
+   toast('Tento Safari nepodporuje vstavaný skener. Zadaj kód ručne alebo použi skener v zariadení.');
+  }
+ }catch(e){toast('Nepodarilo sa otvoriť fotoaparát. Skontroluj povolenia a HTTPS.')}
+}
+function stopScanner(){if(scannerTimer)clearInterval(scannerTimer);scannerTimer=null;if(scannerStream)scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;let v=document.getElementById('scannerVideo');if(v){v.pause();v.srcObject=null;v.style.display='none'}}
+async function fetchProduct(code){
+ let r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');let j=await r.json();if(j.status!==1)throw Error('not found');return j.product
+}
+function productData(p){let n=p.nutriments||{};let kcal=Number(n['energy-kcal_100g']??(n['energy-kj_100g']?n['energy-kj_100g']/4.184:0))||0;return {name:p.product_name||p.product_name_sk||p.generic_name||'Neznámy produkt',brand:p.brands||'',kcal,p:Number(n.proteins_100g)||0,c:Number(n.carbohydrates_100g)||0,f:Number(n.fat_100g)||0,code:p.code||''}}
+function showSelected(data){selectedFood=data;document.getElementById('selectedProduct').innerHTML=`<div class="row"><div class="foodicon">🥫</div><div class="grow"><strong>${esc(data.name)}</strong><div class="hint">${esc(data.brand||'Produkt z databázy')} · hodnoty na 100 g</div></div><span class="tag">NÁJDENÉ</span></div><div class="macro" style="margin:14px 0"><div class="macrobox"><strong>${fmt(data.kcal)}</strong><small>kcal / 100 g</small></div><div class="macrobox"><strong>${data.p.toFixed(1)} g</strong><small>bielkoviny</small></div><div class="macrobox"><strong>${data.c.toFixed(1)} g</strong><small>sacharidy</small></div></div><div class="macro"><div class="macrobox"><strong>${data.f.toFixed(1)} g</strong><small>tuky</small></div><div class="macrobox"><strong>${esc(data.code||'—')}</strong><small>kód</small></div><div class="macrobox"><strong>100 g</strong><small>základ údajov</small></div></div><div class="formgrid" style="margin-top:12px"><div class="field"><label>Koľko gramov zješ?</label><input id="selectedGrams" type="number" value="100" min="1" oninput="updatePortion()"></div><div class="field"><label>Kalórie v porcii</label><input id="portionKcal" readonly value="${Math.round(data.kcal)} kcal"></div></div><div id="portionMacros" class="hint"></div><button class="btn full" style="margin-top:12px" onclick="addSelectedFood()">Pridať túto porciu do denníka</button>`}
+function updatePortion(){if(!selectedFood)return;let g=Number(document.getElementById('selectedGrams').value)||0;document.getElementById('portionKcal').value=Math.round(selectedFood.kcal*g/100)+' kcal';document.getElementById('portionMacros').textContent=`Bielkoviny ${(selectedFood.p*g/100).toFixed(1)} g · Sacharidy ${(selectedFood.c*g/100).toFixed(1)} g · Tuky ${(selectedFood.f*g/100).toFixed(1)} g`}
+async function lookupBarcode(){let code=document.getElementById('barcode').value.trim(),out=document.getElementById('barcodeResult');if(!code){toast('Zadaj alebo naskenuj kód');return}out.innerHTML='<p class="hint">Vyhľadávam produkt…</p>';try{let p=await fetchProduct(code);showSelected({...productData(p),code:code});out.innerHTML='<p class="hint">Produkt bol nájdený. Skontroluj údaje a veľkosť porcie nižšie.</p>'}catch(e){out.innerHTML='<p class="hint danger">Produkt sa v databáze nenašiel. Skús iný kód alebo názov.</p>'}}
+async function searchFoods(){let q=document.getElementById('productQuery').value.trim(),out=document.getElementById('searchResults');if(!q){toast('Zadaj názov potraviny');return}out.innerHTML='<p class="hint">Vyhľadávam…</p>';try{let r=await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=12&fields=code,product_name,brands,nutriments');let j=await r.json();let products=(j.products||[]).filter(p=>p.product_name);if(!products.length){out.innerHTML='<p class="hint">Nenašli sa vhodné výsledky. Skús iný výraz.</p>';return}out.innerHTML=products.map((p,i)=>{let d=productData(p);return `<button class="foodrow" style="width:100%;text-align:left;background:white" onclick='chooseSearchResult(${i})'><div class="foodicon">🥗</div><div class="grow"><div class="foodname">${esc(d.name)}</div><div class="foodmeta">${esc(d.brand||'Bez značky')} · ${fmt(d.kcal)} kcal / 100 g</div></div><span class="tag">VYBRAŤ</span></button>`}).join('');window._formaSearch=products}catch(e){out.innerHTML='<p class="hint danger">Databáza je momentálne nedostupná. Skontroluj internetové pripojenie.</p>'}}
+function chooseSearchResult(i){let p=(window._formaSearch||[])[i];if(p)showSelected(productData(p))}
+function addSelectedFood(){if(!selectedFood)return;let g=Number(document.getElementById('selectedGrams').value)||100;db.foods.push({id:Date.now(),date:today(),name:selectedFood.name+' ('+g+' g)',meal:'Iné',grams:g,kcal:selectedFood.kcal*g/100,p:selectedFood.p*g/100,c:selectedFood.c*g/100,f:selectedFood.f*g/100,note:'Údaje z Open Food Facts'});selectedFood=null;save();toast('Potravina pridaná do denníka');document.getElementById('selectedProduct').innerHTML='<div class="empty">Potravina bola pridaná. Vyber ďalšiu.</div>'}
 document.getElementById('mealPhoto').addEventListener('change',e=>{let file=e.target.files[0];if(!file)return;let img=document.getElementById('photoPreview');img.src=URL.createObjectURL(file);img.style.display='block'});
+function preparePhotoEntry(){let desc=document.getElementById('photoDescription').value.trim();if(!document.getElementById('mealPhoto').files.length){toast('Najprv odfoť alebo vyber fotografiu');return}if(!desc){toast('Doplň krátky opis jedla pre lepší odhad');return}toast('Fotografia a opis sú pripravené. Pošli fotografiu do chatu na AI analýzu.');}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='forma-zaloha-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.profile||!Array.isArray(x.foods)||!Array.isArray(x.weights))throw Error();db=x;save();toast('Záloha importovaná')}catch(err){toast('Súbor zálohy nie je platný')}};r.readAsText(f)}
 function resetData(){if(confirm('Naozaj chceš vymazať všetky uložené údaje?')){db=JSON.parse(JSON.stringify(defaults));save();toast('Údaje vymazané')}}
