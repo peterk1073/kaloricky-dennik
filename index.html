@@ -111,6 +111,11 @@
                     <button onclick="goToToday()" class="px-2.5 py-1.5 rounded-xl bg-ios-blue/10 text-ios-blue text-xs font-semibold tap-active transition">
                         Dnes
                     </button>
+                    <button onclick="openQuickMenu()" aria-label="Rýchle menu" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center tap-active transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                        </svg>
+                    </button>
                     <button onclick="toggleTheme()" aria-label="Prepnúť režim" class="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center tap-active transition">
                         <svg id="theme-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
@@ -412,29 +417,64 @@
         </main>
     </div>
 
-    <!-- Spodná iOS Tab Bar navigácia -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 glass border-t border-black/5 dark:border-white/10 safe-bottom">
-        <div class="max-w-md mx-auto grid grid-cols-4 items-center h-16 px-2">
-            <button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center justify-center gap-1 text-ios-blue tap-active transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
-                <span class="text-[10px] font-semibold">Prehľad</span>
+    <!-- Plávajúci iOS glassmorphism dock -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 px-4 safe-bottom pointer-events-none">
+        <div class="max-w-md mx-auto pointer-events-auto mb-1 rounded-[28px] glass border border-black/10 dark:border-white/15 shadow-xl shadow-black/10 grid grid-cols-4 items-center h-16 px-2">
+            <button onclick="switchTab('overview')" id="nav-overview" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-2xl bg-ios-blue/15 text-ios-blue tap-active transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z"/></svg>
+                <span class="text-[10px] font-bold">Dnes</span>
             </button>
-            <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center gap-1 text-ios-gray tap-active transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+            <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-2xl text-ios-gray tap-active transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
                 <span class="text-[10px] font-semibold">Štatistiky</span>
             </button>
-            <button onclick="openAddModal()" class="flex flex-col items-center justify-center -mt-5 tap-active transition">
-                <div class="w-14 h-14 rounded-full bg-ios-blue text-white shadow-lg shadow-ios-blue/35 flex items-center justify-center">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            <button onclick="openActionSheet()" aria-label="Rýchle pridanie" class="flex flex-col items-center justify-center -mt-6 tap-active transition">
+                <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-ios-blue to-ios-cyan text-white shadow-lg shadow-ios-blue/35 flex items-center justify-center ring-4 ring-white/80 dark:ring-ios-darkCard/80">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                 </div>
-                <span class="text-[10px] font-bold text-ios-blue mt-0.5">AI Pridať</span>
+                <span class="text-[10px] font-bold text-ios-blue mt-0.5">Pridať</span>
             </button>
-            <button onclick="switchTab('data')" id="nav-data" class="flex flex-col items-center justify-center gap-1 text-ios-gray tap-active transition">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
+            <button onclick="switchTab('data')" id="nav-data" class="flex flex-col items-center justify-center gap-0.5 py-1.5 px-2 rounded-2xl text-ios-gray tap-active transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 5.625c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125"/></svg>
                 <span class="text-[10px] font-semibold">Dáta</span>
             </button>
         </div>
     </nav>
+
+    <!-- ================= SHEET: RÝCHLE PRIDANIE ================= -->
+    <div id="action-sheet" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeActionSheet()"></div>
+        <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-ios-darkCard rounded-t-3xl p-5 safe-bottom animate-slide-up space-y-2.5">
+            <div class="w-10 h-1 bg-slate-300 dark:bg-white/20 rounded-full mx-auto mb-2"></div>
+            <h2 class="text-base font-bold mb-1">Rýchle pridanie</h2>
+            <button onclick="closeActionSheet(); openAddModal('Obed', 'food')" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub flex items-center gap-3 text-left tap-active">
+                <span class="w-9 h-9 rounded-xl bg-ios-blue/15 text-ios-blue flex items-center justify-center font-bold">AI</span>
+                <div><p class="text-sm font-bold">Fotka jedla / Galéria</p><p class="text-[11px] text-ios-gray">Odhad zloženia a makroživín</p></div>
+            </button>
+            <button onclick="closeActionSheet(); openAddModal('Obed', 'barcode')" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub flex items-center gap-3 text-left tap-active">
+                <span class="w-9 h-9 rounded-xl bg-ios-purple/15 text-ios-purple flex items-center justify-center font-bold">QR</span>
+                <div><p class="text-sm font-bold">QR / Čiarový kód (EAN)</p><p class="text-[11px] text-ios-gray">Kamera, fotka alebo ručné zadanie</p></div>
+            </button>
+            <button onclick="closeActionSheet(); openSportModal()" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-ios-darkSub flex items-center gap-3 text-left tap-active">
+                <span class="w-9 h-9 rounded-xl bg-ios-orange/15 text-ios-orange flex items-center justify-center font-bold">+</span>
+                <div><p class="text-sm font-bold">Športová aktivita</p><p class="text-[11px] text-ios-gray">Čas, spálené kcal a popis</p></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= SHEET: HORNÉ RÝCHLE MENU ================= -->
+    <div id="quick-menu-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeQuickMenu()"></div>
+        <div class="absolute top-16 right-4 left-4 max-w-md mx-auto bg-white dark:bg-ios-darkCard rounded-3xl p-4 shadow-2xl border border-black/5 dark:border-white/10 animate-fade-in space-y-2">
+            <div class="flex items-center justify-between pb-1">
+                <span class="text-sm font-bold">Rýchle akcie</span>
+                <button onclick="closeQuickMenu()" class="text-xs font-semibold text-ios-blue">Zavrieť</button>
+            </div>
+            <button onclick="closeQuickMenu(); switchTab('data'); populateSettings();" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-left text-xs font-bold tap-active">Upraviť denné ciele a BMR/TDEE</button>
+            <button onclick="closeQuickMenu(); exportData();" class="w-full py-2.5 px-3 rounded-xl bg-ios-blue/10 text-ios-blue text-left text-xs font-bold tap-active">Exportovať zálohu (.json) do Súborov</button>
+            <button onclick="closeQuickMenu(); toggleTheme();" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-ios-darkSub text-left text-xs font-bold tap-active">Prepnúť svetlý / tmavý režim</button>
+        </div>
+    </div>
 
     <!-- ================= MODÁL: AI SKENER & PRIDAŤ JEDLO ================= -->
     <div id="food-modal" class="fixed inset-0 z-50 hidden">
@@ -476,6 +516,18 @@
                     <span>Galéria</span>
                 </label>
                 <input id="gallery-file-input" type="file" accept="image/*,.heic,.heif" onchange="handleFileSelect(event)" class="sr-only">
+            </div>
+
+            <!-- Barcode / QR manuálny fallback a stav -->
+            <div id="barcode-tools" class="hidden mb-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-ios-darkSub space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-ios-gray" id="barcode-status">Čiarový / QR kód (EAN)</span>
+                    <button onclick="runAnalysisOnCurrentImage()" class="text-[11px] font-bold text-ios-blue">Analyzovať náhľad</button>
+                </div>
+                <div class="flex gap-2">
+                    <input id="barcode-input" type="text" placeholder="Zadaj EAN / QR kód (napr. 8584019001234)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-ios-darkCard text-xs font-semibold outline-none">
+                    <button onclick="lookupBarcode()" class="px-3 py-2 rounded-xl bg-ios-purple text-white text-xs font-bold tap-active">Overiť</button>
+                </div>
             </div>
 
             <!-- Časté / Rýchle položky -->
@@ -644,8 +696,10 @@
             ['overview', 'stats', 'data'].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
                 const nav = document.getElementById(`nav-${t}`);
-                nav.classList.toggle('text-ios-blue', t === tab);
-                nav.classList.toggle('text-ios-gray', t !== tab);
+                const active = t === tab;
+                nav.classList.toggle('bg-ios-blue/15', active);
+                nav.classList.toggle('text-ios-blue', active);
+                nav.classList.toggle('text-ios-gray', !active);
             });
             const titles = { overview: 'Prehľad', stats: 'Štatistiky', data: 'Dáta a záloha' };
             document.getElementById('header-title').textContent = titles[tab];
@@ -654,14 +708,162 @@
             if (tab === 'data') populateSettings();
         }
 
+        function openActionSheet() { document.getElementById('action-sheet').classList.remove('hidden'); }
+        function closeActionSheet() { document.getElementById('action-sheet').classList.add('hidden'); }
+        function openQuickMenu() { document.getElementById('quick-menu-modal').classList.remove('hidden'); }
+        function closeQuickMenu() { document.getElementById('quick-menu-modal').classList.add('hidden'); }
+
         function shiftWeek(days) {
-            selectedDate.setDate(selectedDate.getDate() + days);
-            renderAll();
+        function openAddModal(cat = 'Obed', mode = 'food') {
+            editingMealId = null;
+            lastAnalyzedImage = null;
+            document.getElementById('food-modal-title').textContent = 'Pridať jedlo';
+            document.getElementById('food-category').value = cat;
+            setScanMode(mode);
+            document.getElementById('food-modal').classList.remove('hidden');
+            renderQuickItems();
         }
-        function goToToday() {
-            selectedDate = new Date();
-            selectedDate.setHours(0, 0, 0, 0);
-            renderAll();
+        function closeAddModal() {
+            stopCamera();
+            lastAnalyzedImage = null;
+            document.getElementById('food-modal').classList.add('hidden');
+            document.getElementById('scan-preview').classList.add('hidden');
+            document.getElementById('camera-placeholder').classList.remove('hidden');
+            document.getElementById('barcode-input').value = '';
+            ['food-name','food-weight','food-kcal','food-protein','food-carbs','food-fat','food-fiber'].forEach(i => document.getElementById(i).value = '');
+        }
+
+        function setScanMode(mode) {
+            currentScanMode = mode;
+            const bFood = document.getElementById('scan-mode-food');
+            const bBar = document.getElementById('scan-mode-barcode');
+            const bTools = document.getElementById('barcode-tools');
+            if (mode === 'food') {
+                bFood.className = 'py-2 rounded-xl text-xs font-bold bg-white dark:bg-ios-darkCard shadow-sm transition';
+                bBar.className = 'py-2 rounded-xl text-xs font-bold text-ios-gray transition';
+                bTools.classList.add('hidden');
+            } else {
+                bBar.className = 'py-2 rounded-xl text-xs font-bold bg-white dark:bg-ios-darkCard shadow-sm transition';
+                bFood.className = 'py-2 rounded-xl text-xs font-bold text-ios-gray transition';
+                bTools.classList.remove('hidden');
+                document.getElementById('barcode-status').textContent = ('BarcodeDetector' in window)
+                    ? 'BarcodeDetector aktívny (alebo zadaj kód)'
+                    : 'Manuálne zadanie / fotka kódu';
+            }
+        }
+
+        let barcodeTimer = null;
+        let lastAnalyzedImage = null;
+
+        async function startOrCaptureCamera() {
+            const video = document.getElementById('camera-video');
+            const btn = document.getElementById('btn-camera');
+            if (cameraStream) {
+                const canvas = document.getElementById('camera-canvas');
+                canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+                canvas.getContext('2d').drawImage(video, 0, 0);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                stopCamera();
+                showScanPreview(dataUrl);
+                lastAnalyzedImage = { base64: dataUrl.split(',')[1], mimeType: 'image/jpeg', fileName: 'kamera.jpg' };
+                analyzeImage(lastAnalyzedImage.base64, lastAnalyzedImage.mimeType, lastAnalyzedImage.fileName);
+                return;
+            }
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = cameraStream;
+                video.classList.remove('hidden');
+                document.getElementById('camera-placeholder').classList.add('hidden');
+                document.getElementById('scan-preview').classList.add('hidden');
+                btn.textContent = 'Odfotiť a analyzovať';
+                if (currentScanMode === 'barcode' && 'BarcodeDetector' in window) {
+                    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'qr_code', 'code_128'] });
+                    barcodeTimer = setInterval(async () => {
+                        if (!cameraStream || video.readyState < 2) return;
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes.length) {
+                                const val = codes[0].rawValue;
+                                document.getElementById('barcode-input').value = val;
+                                stopCamera();
+                                lookupBarcode();
+                            }
+                        } catch {}
+                    }, 700);
+                }
+            } catch (err) {
+                showToast('Kamera nie je dostupná, použi Galériu', 'error');
+            }
+        }
+
+        function stopCamera() {
+            if (barcodeTimer) { clearInterval(barcodeTimer); barcodeTimer = null; }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+            document.getElementById('camera-video').classList.add('hidden');
+            document.getElementById('btn-camera').textContent = 'Spustiť kameru';
+        }
+
+        function handleFileSelect(e) {
+            const input = e.target;
+            const file = input?.files?.[0];
+            if (!file) {
+                showToast('Nebol vybraný žiadny obrázok', 'error');
+                return;
+            }
+
+            stopCamera();
+            const loader = document.getElementById('ai-loader');
+            loader.classList.remove('hidden');
+
+            processGalleryOrPhotoFile(file)
+                .then(({ dataUrl, base64, mimeType }) => {
+                    showScanPreview(dataUrl);
+                    lastAnalyzedImage = { base64, mimeType, fileName: file.name };
+                    if (currentScanMode === 'barcode' && 'BarcodeDetector' in window) {
+                        const img = document.getElementById('scan-preview');
+                        new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'qr_code', 'code_128'] })
+                            .detect(img)
+                            .then(codes => {
+                                if (codes.length) {
+                                    document.getElementById('barcode-input').value = codes[0].rawValue;
+                                    lookupBarcode();
+                                } else {
+                                    return analyzeImage(base64, mimeType, file.name);
+                                }
+                            })
+                            .catch(() => analyzeImage(base64, mimeType, file.name));
+                        return null;
+                    }
+                    return analyzeImage(base64, mimeType, file.name);
+                })
+                .catch((err) => {
+                    console.error('Chyba pri načítaní fotky z galérie:', err);
+                    loader.classList.add('hidden');
+                    showToast('Fotku sa nepodarilo načítať. Skús iný formát alebo doplň údaje ručne.', 'error');
+                })
+                .finally(() => {
+                    if (input) input.value = '';
+                });
+        }
+
+        function runAnalysisOnCurrentImage() {
+            if (!lastAnalyzedImage) { showToast('Najprv vyber alebo odfoť obrázok', 'error'); return; }
+            analyzeImage(lastAnalyzedImage.base64, lastAnalyzedImage.mimeType, lastAnalyzedImage.fileName);
+        }
+
+        function lookupBarcode() {
+            const code = document.getElementById('barcode-input').value.trim();
+            if (!code) { showToast('Zadaj EAN alebo QR kód', 'error'); return; }
+            document.getElementById('food-name').value = `Produkt (${code})`;
+            if (!document.getElementById('food-weight').value) document.getElementById('food-weight').value = 100;
+            if (!document.getElementById('food-kcal').value) document.getElementById('food-kcal').value = 220;
+            if (!document.getElementById('food-protein').value) document.getElementById('food-protein').value = '8.0';
+            if (!document.getElementById('food-carbs').value) document.getElementById('food-carbs').value = '26.0';
+            if (!document.getElementById('food-fat').value) document.getElementById('food-fat').value = '9.0';
+            showToast(`Kód ${code} načítaný — uprav údaje podľa etikety`);
         }
 
         function renderWeekStrip() {
